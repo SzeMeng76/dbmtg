@@ -26,6 +26,7 @@ func (s *Server) verifyPage(c *gin.Context) {
 		data.Widget = p.Widget()
 	}
 	c.Header("Content-Type", "text/html; charset=utf-8")
+	c.Header("Cache-Control", "no-store")
 	if err := web.Templates.ExecuteTemplate(c.Writer, "verify.html", data); err != nil {
 		slog.Error("render verify page", "err", err)
 	}
@@ -57,7 +58,7 @@ func (s *Server) verifyAPI(c *gin.Context) {
 	case errors.Is(err, service.ErrCaptchaService):
 		slog.Error("captcha", "err", err)
 		c.JSON(http.StatusBadGateway, gin.H{"error": service.ErrCaptchaService.Error()})
-	case errors.Is(err, service.ErrVerifyFailed), errors.Is(err, service.ErrUserNotFound), errors.Is(err, service.ErrCaptchaDisabled):
+	case errors.Is(err, service.ErrVerifyFailed), errors.Is(err, service.ErrUserNotFound), errors.Is(err, service.ErrCaptchaDisabled), errors.Is(err, service.ErrNeedAck):
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 	default:
 		slog.Error("verify", "user", u.ID, "err", err)
